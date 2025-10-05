@@ -14,6 +14,7 @@ import { CameraCapture } from "./camera-capture"
 import { ImageUpload } from "./image-upload"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu"
 import { getSpeechToTextService } from "@/lib/speech-to-text"
+import { predictDisease, formatDiseasePrediction, type DiseasePrediction } from "@/lib/disease-prediction"
 
 interface Message {
   id: string
@@ -159,34 +160,34 @@ export function ChatbotInterface() {
     }
   }
 
-  // Load chat history if user is logged in
+  // Load chat history and auto-analyze if coming from home (sessionStorage image)
   useEffect(() => {
-    if (user) {
-      const savedHistory = localStorage.getItem(`kisan-drishti-chat-history-${user.uid}`)
-      if (savedHistory) {
-        const parsedHistory = JSON.parse(savedHistory).map((msg: any) => ({
-          ...msg,
-          timestamp: new Date(msg.timestamp),
-        }))
-        setMessages(parsedHistory)
-        return
+    // Seed messages from history if available
+    let initialMessages: Message[] = []
+    const savedHistory = user
+      ? localStorage.getItem(`kisan-drishti-chat-history-${user.uid}`)
+      : null
+
+    if (savedHistory) {
+      const parsedHistory = JSON.parse(savedHistory).map((msg: any) => ({
+        ...msg,
+        timestamp: new Date(msg.timestamp),
+      }))
+      initialMessages = parsedHistory
+    } else {
+      // Show welcome only when there is no history
+      const welcomeMessage: Message = {
+        id: "welcome",
+        text: cropType ? t.chatbot.cropWelcome.replace("{crop}", cropType) : t.chatbot.generalWelcome,
+        sender: "bot",
+        timestamp: new Date(),
       }
+      initialMessages.push(welcomeMessage)
     }
 
-    // Check for captured/uploaded images
+    // Read potential image handed off from home page buttons
     const capturedImage = sessionStorage.getItem("capturedImage")
     const uploadedImage = sessionStorage.getItem("uploadedImage")
-
-    const initialMessages: Message[] = []
-
-    // Initial welcome message
-    const welcomeMessage: Message = {
-      id: "welcome",
-      text: cropType ? t.chatbot.cropWelcome.replace("{crop}", cropType) : t.chatbot.generalWelcome,
-      sender: "bot",
-      timestamp: new Date(),
-    }
-    initialMessages.push(welcomeMessage)
 
     // If there's an image, add it as a user message and provide analysis
     if (capturedImage || uploadedImage) {
@@ -200,18 +201,53 @@ export function ChatbotInterface() {
       }
       initialMessages.push(userImageMessage)
 
-      // Bot response for image analysis
-      const analysisMessage: Message = {
-        id: "analysis",
-        text: "I can see the plant image you've shared. Based on the image, I can help identify potential diseases or issues. Let me analyze this for you...",
+      // Add loading message for analysis
+      const loadingMessage: Message = {
+        id: `loading-${Date.now()}`,
+        text: "🔍 Analyzing your plant image... This may take a few moments.",
         sender: "bot",
         timestamp: new Date(),
       }
-      initialMessages.push(analysisMessage)
+      initialMessages.push(loadingMessage)
 
       // Clear the session storage
       sessionStorage.removeItem("capturedImage")
       sessionStorage.removeItem("uploadedImage")
+      
+      // Perform async analysis after component mounts
+      setTimeout(async () => {
+        try {
+          const prediction = await predictDisease(imageData!, language)
+          const formattedText = formatDiseasePrediction(prediction)
+          
+          const analysisMessage: Message = {
+            id: "analysis-result",
+            text: formattedText,
+            sender: "bot",
+            timestamp: new Date(),
+          }
+          
+          setMessages((prev) => 
+            prev.map(msg => 
+              msg.id === loadingMessage.id ? analysisMessage : msg
+            )
+          )
+        } catch (error) {
+          console.error('Analysis error:', error)
+          const errorMessage: Message = {
+            id: "analysis-error",
+            text: "❌ Sorry, I encountered an error while analyzing your image. Please try again or describe what you see in the plant.",
+            sender: "bot",
+            timestamp: new Date(),
+          }
+          
+          setMessages((prev) => 
+            prev.map(msg => 
+              msg.id === loadingMessage.id ? errorMessage : msg
+            )
+          )
+        }
+      }, 100)
     }
 
     setMessages(initialMessages)
@@ -256,7 +292,7 @@ export function ChatbotInterface() {
     }, 1500)
   }
 
-  const handleImageCapture = (imageData: string) => {
+  const handleImageCapture = async (imageData: string) => {
     const userImageMessage: Message = {
       id: Date.now().toString(),
       text: "I captured this image:",
@@ -267,19 +303,52 @@ export function ChatbotInterface() {
 
     setMessages((prev) => [...prev, userImageMessage])
 
-    // Add bot response for image analysis
-    setTimeout(() => {
+    // Add loading message
+    const loadingMessage: Message = {
+      id: (Date.now() + 1).toString(),
+      text: "🔍 Analyzing your plant image... This may take a few moments.",
+      sender: "bot",
+      timestamp: new Date(),
+    }
+    setMessages((prev) => [...prev, loadingMessage])
+
+    try {
+      // Call the disease prediction API
+      const prediction = await predictDisease(imageData, language)
+      
+      // Replace loading message with actual analysis
       const analysisMessage: Message = {
         id: (Date.now() + 1).toString(),
-        text: "Thank you for sharing the image! I can see the plant clearly. Based on what I observe, I can help you identify any potential issues. Can you tell me what specific concerns you have about this plant?",
+        text: formatDiseasePrediction(prediction),
         sender: "bot",
         timestamp: new Date(),
       }
-      setMessages((prev) => [...prev, analysisMessage])
-    }, 1000)
+      
+      setMessages((prev) => 
+        prev.map(msg => 
+          msg.id === loadingMessage.id ? analysisMessage : msg
+        )
+      )
+    } catch (error) {
+      // Replace loading message with error message
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: "❌ Sorry, I encountered an error while analyzing your image. Please try again or describe what you see in the plant.",
+        sender: "bot",
+        timestamp: new Date(),
+      }
+      
+      setMessages((prev) => 
+        prev.map(msg => 
+          msg.id === loadingMessage.id ? errorMessage : msg
+        )
+      )
+    }
   }
 
-  const handleImageUpload = (imageData: string) => {
+  const handleImageUpload = async (imageData: string) => {
+    console.log('🔄 handleImageUpload called with image data length:', imageData.length)
+    
     const userImageMessage: Message = {
       id: Date.now().toString(),
       text: "I uploaded this image:",
@@ -290,16 +359,55 @@ export function ChatbotInterface() {
 
     setMessages((prev) => [...prev, userImageMessage])
 
-    // Add bot response for image analysis
-    setTimeout(() => {
+    // Add loading message
+    const loadingMessage: Message = {
+      id: (Date.now() + 1).toString(),
+      text: "🔍 Analyzing your plant image... This may take a few moments.",
+      sender: "bot",
+      timestamp: new Date(),
+    }
+    setMessages((prev) => [...prev, loadingMessage])
+
+    try {
+      console.log('🔄 Starting prediction for uploaded image...')
+      // Call the disease prediction API
+      const prediction = await predictDisease(imageData, language)
+      console.log('📊 Prediction result:', prediction)
+      
+      // Replace loading message with actual analysis
       const analysisMessage: Message = {
         id: (Date.now() + 1).toString(),
-        text: "I've received your plant image. Let me analyze it for you. From what I can see, I can help identify potential diseases or provide care recommendations. What specific symptoms or concerns do you have?",
+        text: formatDiseasePrediction(prediction),
         sender: "bot",
         timestamp: new Date(),
       }
-      setMessages((prev) => [...prev, analysisMessage])
-    }, 1000)
+      
+      console.log('💬 Analysis message created:', analysisMessage)
+      
+      setMessages((prev) => {
+        console.log('🔄 Replacing loading message with analysis...')
+        const updated = prev.map(msg => 
+          msg.id === loadingMessage.id ? analysisMessage : msg
+        )
+        console.log('✅ Messages updated:', updated.length, 'messages')
+        return updated
+      })
+    } catch (error) {
+      console.error('❌ Error in handleImageUpload:', error)
+      // Replace loading message with error message
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: "❌ Sorry, I encountered an error while analyzing your image. Please try again or describe what you see in the plant.",
+        sender: "bot",
+        timestamp: new Date(),
+      }
+      
+      setMessages((prev) => 
+        prev.map(msg => 
+          msg.id === loadingMessage.id ? errorMessage : msg
+        )
+      )
+    }
   }
 
   const generateBotResponse = (userInput: string, crop?: string | null): string => {
@@ -430,7 +538,7 @@ export function ChatbotInterface() {
                           className="w-full max-w-sm rounded-lg mb-2"
                         />
                       )}
-                      <p className="text-sm leading-relaxed">{message.text}</p>
+                      <div className="text-sm leading-relaxed whitespace-pre-line">{message.text}</div>
                       <p
                         className={`text-xs mt-2 ${
                           message.sender === "user" ? "text-white/70" : "text-muted-foreground"
