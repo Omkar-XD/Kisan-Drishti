@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Remix of Kisan Drishti app
 
 *Automatically synced with your [v0.app](https://v0.app) deployments*
@@ -14,3 +15,7 @@ Any changes you make to your deployed app will be automatically pushed to this r
 =======
 # Kisan-Drishti
 >>>>>>> 3e65c31c942e19bc771f9bb61068a69b994fc631
+=======
+# Kisan-Drishti
+Kisan-Drishti is an intelligent web-based platform designed to help farmers and agricultural officers monitor crop health, detect plant diseases, and access real-time insights using AI and computer vision. The project aims to empower Indian farmers with technology-driven solutions for smarter and more sustainable agriculture.
+>>>>>>> 11f57f96178d63af818737bcfa5329154dea2f11
