@@ -52,7 +52,7 @@ export function LibrarySection() {
   return (
     <section
       id="library"
-      className="py-20 bg-gradient-to-b from-lime-50 via-white to-green-50 relative overflow-hidden"
+      className="py-20 bg-gradient-to-b from-emerald-50 via-amber-50 to-orange-50 relative overflow-hidden"
     >
       {/* Decorative background shapes */}
       <div className="absolute inset-0 bg-[url('/leaf-pattern.svg')] opacity-5 pointer-events-none" />
@@ -60,10 +60,10 @@ export function LibrarySection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl font-bold text-emerald-700 mb-4">
+          <h2 className="text-4xl font-bold text-emerald-900 mb-4">
             {t.library.title}
           </h2>
-          <p className="text-lg text-emerald-900/70 max-w-2xl mx-auto">
+          <p className="text-lg text-emerald-800/80 max-w-2xl mx-auto">
             {t.library.subtitle}
           </p>
         </div>
@@ -73,7 +73,7 @@ export function LibrarySection() {
           {libraryItems.map((item, index) => (
             <Card
               key={item.title}
-              className="group overflow-hidden rounded-2xl shadow-md border border-emerald-100 bg-white/80 backdrop-blur-sm hover:shadow-xl transition-all duration-300 animate-slide-up"
+              className="group overflow-hidden rounded-2xl shadow-md border border-amber-200 bg-white hover:shadow-xl transition-all duration-300 animate-slide-up"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               <div className="relative overflow-hidden">
@@ -83,20 +83,20 @@ export function LibrarySection() {
                   className="w-full h-48 object-cover transform transition-transform duration-500 group-hover:scale-105"
                 />
                 {/* Overlay gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-70 group-hover:opacity-90 transition-all" />
+                <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/40 to-transparent opacity-70 group-hover:opacity-90 transition-all" />
                 {/* Title on image */}
                 <h3 className="absolute bottom-4 left-4 text-xl font-bold text-white drop-shadow-md">
                   {item.title}
                 </h3>
               </div>
               <CardContent className="p-6">
-                <p className="text-sm text-gray-700 leading-relaxed mb-4">
+                <p className="text-sm text-emerald-800/80 leading-relaxed mb-4">
                   {item.description}
                 </p>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-emerald-700 border-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors"
+                  className="text-emerald-900 border-amber-300 hover:bg-amber-500 hover:text-emerald-950 transition-colors"
                   onClick={() => router.push(`/library/${item.title.toLowerCase().replace(/\s+/g, "-")}`)}
                 >
                  <ExternalLink className="h-4 w-4 mr-2" />
@@ -112,7 +112,7 @@ export function LibrarySection() {
         <div className="text-center">
           <Button
             size="lg"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 shadow-lg"
+            className="bg-amber-500 hover:bg-amber-600 text-emerald-950 px-8 shadow-lg"
             onClick={() => router.push("/library")}
           >
             <ExternalLink className="h-5 w-5 mr-2" />

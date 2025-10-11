@@ -44,10 +44,10 @@ export function NewsSection() {
 
   if (loading) {
     return (
-      <section id="news" className="py-20 bg-field-gradient">
+      <section id="news" className="py-20 bg-gradient-to-b from-amber-200 via-orange-100 to-emerald-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-4">{t.news.title}</h2>
-          <p className="text-xl text-white/80">{t.news.loading}</p>
+          <h2 className="text-4xl font-bold text-emerald-900 mb-4">{t.news.title}</h2>
+          <p className="text-xl text-emerald-800/80">{t.news.loading}</p>
         </div>
       </section>
     )
@@ -55,9 +55,9 @@ export function NewsSection() {
 
   if (error) {
     return (
-      <section id="news" className="py-20 bg-field-gradient">
+      <section id="news" className="py-20 bg-gradient-to-b from-amber-200 via-orange-100 to-emerald-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-4">{t.news.title}</h2>
+          <h2 className="text-4xl font-bold text-emerald-900 mb-4">{t.news.title}</h2>
           <p className="text-xl text-red-400">{error}</p>
         </div>
       </section>
@@ -65,12 +65,12 @@ export function NewsSection() {
   }
 
   return (
-    <section id="news" className="py-20 bg-field-gradient relative overflow-hidden">
+    <section id="news" className="py-20 bg-gradient-to-b from-amber-200 via-orange-100 to-emerald-100 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Header */}
         <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl font-bold text-white mb-4">{t.news.title}</h2>
-          <p className="text-xl text-white/80 max-w-2xl mx-auto">{t.news.subtitle}</p>
+          <h2 className="text-4xl font-bold text-emerald-900 mb-4">{t.news.title}</h2>
+          <p className="text-xl text-emerald-800/80 max-w-2xl mx-auto">{t.news.subtitle}</p>
         </div>
 
         {/* Nav buttons */}
@@ -79,7 +79,7 @@ export function NewsSection() {
             onClick={prevSlide}
             variant="outline"
             size="icon"
-            className="rounded-full bg-white/20 backdrop-blur-sm border-none hover:bg-white/40 text-white"
+            className="rounded-full bg-amber-500/30 backdrop-blur-sm border-none hover:bg-amber-500/50 text-emerald-900"
             disabled={newsItems.length <= itemsPerView}
           >
             <ChevronLeft className="h-5 w-5" />
@@ -90,7 +90,7 @@ export function NewsSection() {
             onClick={nextSlide}
             variant="outline"
             size="icon"
-            className="rounded-full bg-white/20 backdrop-blur-sm border-none hover:bg-white/40 text-white"
+            className="rounded-full bg-amber-500/30 backdrop-blur-sm border-none hover:bg-amber-500/50 text-emerald-900"
             disabled={newsItems.length <= itemsPerView}
           >
             <ChevronRight className="h-5 w-5" />
@@ -102,7 +102,7 @@ export function NewsSection() {
           {visibleItems.map((item, index) => (
             <Card
               key={`${item.title}-${currentIndex}-${index}`}
-              className="group overflow-hidden rounded-2xl bg-white/80 backdrop-blur-sm border-none shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer animate-slide-up"
+              className="group overflow-hidden rounded-2xl bg-white border-amber-200 shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer animate-slide-up"
               style={{ animationDelay: `${index * 0.1}s` }}
               onClick={() => window.open(item.url, "_blank")}
             >
@@ -112,16 +112,16 @@ export function NewsSection() {
                   alt={item.title}
                   className="w-full h-40 object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-70 group-hover:opacity-80 transition-all" />
+                <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/40 to-transparent opacity-70 group-hover:opacity-80 transition-all" />
               </div>
               <CardContent className="p-5">
                 <h3 className="text-sm font-bold text-emerald-900 mb-2 line-clamp-2">
                   {item.title}
                 </h3>
-                <p className="text-xs text-gray-600 mb-3 line-clamp-2">
+                <p className="text-xs text-emerald-800/80 mb-3 line-clamp-2">
                   {item.description}
                 </p>
-                <div className="flex justify-between items-center text-xs text-gray-500">
+                <div className="flex justify-between items-center text-xs text-emerald-700/70">
                   <span>{item.source.name}</span>
                   <span>{new Date(item.publishedAt).toLocaleDateString()}</span>
                 </div>

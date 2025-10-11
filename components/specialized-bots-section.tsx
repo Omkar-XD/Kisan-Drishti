@@ -28,7 +28,7 @@ export function SpecializedBotsSection() {
   return (
     <section
       id="specialized-bots"
-      className="py-20 bg-field-gradient relative overflow-hidden"
+      className="py-20 bg-gradient-to-b from-emerald-100 via-orange-100 to-amber-200 relative overflow-hidden"
     >
       {/* Decorative gradient overlay for modern look */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30 pointer-events-none" />
@@ -36,10 +36,10 @@ export function SpecializedBotsSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl font-bold text-white mb-4 drop-shadow-lg">
+          <h2 className="text-4xl font-bold text-emerald-900 mb-4">
             {t.bots.title}
           </h2>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto drop-shadow-md">
+          <p className="text-xl text-emerald-800/80 max-w-2xl mx-auto">
             {t.bots.subtitle}
           </p>
         </div>
@@ -49,7 +49,7 @@ export function SpecializedBotsSection() {
           {crops.map((crop, index) => (
             <Card
               key={crop.name}
-              className={`hover-glow animate-slide-up border-none bg-white/10 backdrop-blur-sm shadow-lg rounded-2xl overflow-hidden`}
+              className={`hover-glow animate-slide-up border border-amber-200 bg-white shadow-md rounded-2xl overflow-hidden`}
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               <CardContent className="p-6 text-center flex flex-col items-center">
@@ -63,14 +63,14 @@ export function SpecializedBotsSection() {
                 </div>
 
                 {/* Title */}
-                <h3 className="text-lg font-bold text-white mb-4 drop-shadow-sm">
+                <h3 className="text-lg font-bold text-emerald-900 mb-4">
                   {crop.name}
                 </h3>
 
                 {/* Chat Button */}
                 <Button
                   onClick={() => handleCropChat(crop.name)}
-                  className="w-full bg-crop-green hover:bg-leaf-green text-white font-semibold rounded-xl shadow-md shadow-green-900/30 transition-all duration-200"
+                  className="w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold rounded-xl shadow-md transition-all duration-200"
                 >
                   <MessageCircle className="h-4 w-4 mr-2" />
                   {t.bots.chat}

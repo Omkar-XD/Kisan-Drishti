@@ -39,6 +39,90 @@ export function ChatbotInterface() {
   const [isTranscribing, setIsTranscribing] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
+  const renderBotText = (text: string) => {
+    // Basic markdown: bold ** **, italics * *, bullet/numbered lists, and paragraphs
+    const blocks = text.split(/\r?\n\s*\r?\n/) // split on blank lines
+
+    const renderInline = (input: string): React.ReactNode[] => {
+      const nodes: React.ReactNode[] = []
+      let remaining = input
+      const boldRegex = /\*\*([^*]+)\*\*/
+      const italicRegex = /\*([^*]+)\*/
+      // Process bold first, then italics inside remaining text chunks
+      while (remaining.length) {
+        const boldMatch = remaining.match(boldRegex)
+        const italicMatch = remaining.match(italicRegex)
+        const pick = () => {
+          if (!boldMatch) return italicMatch
+          if (!italicMatch) return boldMatch
+          return boldMatch.index! <= italicMatch.index! ? boldMatch : italicMatch
+        }
+        const m = pick()
+        if (!m) {
+          nodes.push(remaining)
+          break
+        }
+        if (m.index! > 0) {
+          nodes.push(remaining.slice(0, m.index))
+        }
+        const isBold = m[0].startsWith("**")
+        const content = m[1]
+        nodes.push(isBold ? <strong key={`b-${nodes.length}`}>{content}</strong> : <em key={`i-${nodes.length}`}>{content}</em>)
+        remaining = remaining.slice(m.index! + m[0].length)
+      }
+      return nodes
+    }
+
+    const elements: React.ReactNode[] = []
+    blocks.forEach((block, bIdx) => {
+      const lines = block.split(/\r?\n/).filter(l => l.length > 0)
+      if (lines.length === 0) return
+
+      // Numbered list
+      if (lines.every(l => /^\d+\.\s+/.test(l))) {
+        elements.push(
+          <ol key={`ol-${bIdx}`} className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
+            {lines.map((l, i) => (
+              <li key={`oli-${bIdx}-${i}`}>{renderInline(l.replace(/^\d+\.\s+/, ""))}</li>
+            ))}
+          </ol>
+        )
+        return
+      }
+
+      // Bullet list
+      if (lines.every(l => /^[-•]\s+/.test(l))) {
+        elements.push(
+          <ul key={`ul-${bIdx}`} className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+            {lines.map((l, i) => (
+              <li key={`uli-${bIdx}-${i}`}>{renderInline(l.replace(/^[-•]\s+/, ""))}</li>
+            ))}
+          </ul>
+        )
+        return
+      }
+
+      // Heading if short and ends with ':' or starts with emoji cue
+      if (lines.length === 1 && (/[:：]\s*$/.test(lines[0]) || /^(🔍|🤖|🌿|❌)/.test(lines[0]))) {
+        elements.push(
+          <div key={`h-${bIdx}`} className="font-semibold text-foreground">
+            {renderInline(lines[0].replace(/[:：]\s*$/, ":"))}
+          </div>
+        )
+        return
+      }
+
+      // Paragraph
+      elements.push(
+        <p key={`p-${bIdx}`} className="text-sm leading-6 text-muted-foreground whitespace-pre-wrap">
+          {renderInline(lines.join(" "))}
+        </p>
+      )
+    })
+
+    return <div className="space-y-3">{elements}</div>
+  }
+
   // Determine chatbot type and name
   const chatbotType = searchParams.get("type") || "general"
   const cropType = searchParams.get("crop")
@@ -538,7 +622,11 @@ export function ChatbotInterface() {
                           className="w-full max-w-sm rounded-lg mb-2"
                         />
                       )}
-                      <div className="text-sm leading-relaxed whitespace-pre-line">{message.text}</div>
+                      {message.sender === "bot" ? (
+                        renderBotText(message.text)
+                      ) : (
+                        <div className="text-sm leading-relaxed whitespace-pre-line">{message.text}</div>
+                      )}
                       <p
                         className={`text-xs mt-2 ${
                           message.sender === "user" ? "text-white/70" : "text-muted-foreground"
