@@ -18,9 +18,9 @@ This guide will help you set up Google Gemini AI integration for your plant dise
 
 Create a `.env.local` file in your project root with the following content:
 
-```bash
+` ``bash
 # Google Gemini AI API Key
-GEMINI_API_KEY=AIzaSyBXdz4OVCHt_98QNyuXXbjnAYDSm9haGp4
+GEMINI_API_KEY= " "
 ```
 
 Replace `your_actual_api_key_here` with the API key you obtained from Google AI Studio.
